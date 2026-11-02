@@ -49,7 +49,10 @@ export function splitTags(cell: string): string[] {
 }
 
 export function readRows(body: string[][], map: ColumnMap): RawRow[] {
-	const cell = (row: string[], field: ImportField): string => (map[field] === undefined ? "" : (row[map[field]!] ?? "").trim());
+	const cell = (row: string[], field: ImportField): string => {
+		const column = map[field];
+		return column === undefined ? "" : (row[column] ?? "").trim();
+	};
 	return body.map((row, i) => ({
 		line: i + 2,
 		date: cell(row, "date"),
