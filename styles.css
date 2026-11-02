@@ -3705,3 +3705,58 @@ body[data-nestegg-theme="nord"] .ne-scope {
   --color-purple: #b48ead;
 }
 
+
+/* ── CSV import wizard ── */
+
+.ne-import-step {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.ne-import-body select,
+.ne-import-body input[type="file"] {
+  max-width: 100%;
+}
+
+.ne-import-fields,
+.ne-import-map {
+  display: grid;
+  grid-template-columns: minmax(80px, max-content) 1fr;
+  gap: 6px 12px;
+  align-items: center;
+  margin: 8px 0;
+}
+
+.ne-import-value {
+  overflow-wrap: anywhere;
+}
+
+.ne-import-table-wrap {
+  max-height: 40vh;
+  overflow: auto;
+  margin-top: 8px;
+}
+
+.ne-import-table {
+  width: 100%;
+  font-size: var(--font-ui-smaller);
+  white-space: nowrap;
+}
+
+.ne-import-table .is-duplicate {
+  color: var(--text-muted);
+}
+
+.ne-import-amount {
+  text-align: right;
+}
+
+.ne-import-flag,
+.ne-import-hint {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.ne-import-count {
+  font-weight: var(--font-semibold);
+}

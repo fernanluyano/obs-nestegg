@@ -5,6 +5,7 @@ import type { LedgerEntry, TransactionType } from '../domain/types'
 import { t, tn } from '../labels'
 import { ConfirmDialog } from '../modal/ConfirmDialog'
 import { EntryFormModal } from '../modal/EntryFormModal'
+import { ImportModal } from '../modal/ImportModal'
 import { MobileEntryFormModal } from '../modal/MobileEntryFormModal'
 import { SubcategoryPickModal } from '../modal/SubcategoryPickModal'
 import type { Ledger } from '../services/Ledger'
@@ -161,6 +162,10 @@ export class TransactionsView extends ItemView {
     if (!this.selectMode) {
       top.createEl('button', { text: t('bulk.select'), cls: 'ne-action-btn ne-detail-select-btn' })
         .addEventListener('click', () => { this.selectMode = true; void this.render() })
+      top.createEl('button', { text: t('import.button'), cls: 'ne-action-btn ne-detail-select-btn ne-detail-import-btn' })
+        .addEventListener('click', () => {
+          new ImportModal(this.app, this.ledger, this.month, () => (this.app.workspace as Events).trigger('nestegg:refresh')).open()
+        })
     }
 
     this.scroller = contentEl.createDiv('ne-detail-list-wrap')

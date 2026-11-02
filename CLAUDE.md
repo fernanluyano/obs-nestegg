@@ -36,6 +36,7 @@ Layers, from pure to Obsidian-bound; each folder mirrors a spec folder under `te
 - `domain/` — pure model and rules: types, money, dates, names, categories, accounts (balances), transactions (signs, transfers), entry rules, defaults
 - `notes/` — pure note text <-> model: frontmatter reader/patcher, account/category/month/settings notes, paths, kinds/state, transit marking
 - `table/` — the Markdown table parser/serializer (own implementation; see the file-structure ticket's POC result)
+- `import/` — pure CSV import: parser (quotes, delimiter sniffing, BOM), column guessing, strict row checks (`yyyy-MM-dd` dates inside the page's month, signed plain-number amounts, tags), category matching, plan builder with duplicate detection. Wizard state is `modal/importDraft.ts`, the write is `services/ImportService.ts` (one write per import, same rules as the entry form including the available-funds guard), the UI is `modal/ImportModal.ts`, opened by the Import button on the Transactions page
 - `snapshot/` — `buildSnapshot` (notes -> in-memory picture) and read-side `queries` (balances, timelines, summaries, known tags/merchants)
 - `validation/` — detectors over a snapshot, `describe` (issue -> text + fix actions)
 - `rename/` — rename planners, the stage/validate/swap runner (`execute`) and boot `recovery`
@@ -59,7 +60,7 @@ Coverage is enforced over every logic layer (see `vitest.config.ts`); only files
 Code, tests and docs are done; what is left is checking by hand, because the UI layer has no unit tests (`make dev` in the `Dev` vault, reload Obsidian, on desktop and on a phone):
 
 - Add and edit a transaction of every type (expense, income, transfer, loan payment, refund) on the desktop form and the phone form, including the keypad, the account/category/tag sheets, the date row and delete.
-- Transactions page: filters (desktop panel and phone sheet), search, select mode and bulk delete/reassign.
+- Transactions page: filters (desktop panel and phone sheet), search, select mode and bulk delete/reassign, and CSV import (every step on desktop and phone, a file from another month blocked, duplicates unchecked in the preview).
 - Overview, Budget, Accounts and Net worth pages: charts render, the pies are clickable, light and dark themes, a narrow window.
 - Investing accounts: add, edit and delete entries, the last-entry guard, and the account showing up in the net worth chart and breakdown.
 - An empty vault (opens the Accounts tab with the cash-account callout), managing accounts in the Accounts tab and categories in the Budget tab, and **Validate data** with a damaged note.

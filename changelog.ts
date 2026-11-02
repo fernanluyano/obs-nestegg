@@ -7,6 +7,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
 	{
+		version: "0.4.0",
+		highlights: [
+			"📥 Import transactions from a CSV: use the Import button on the Transactions page, match your columns and categories, preview, then import into the month you are viewing",
+		],
+	},
+	{
 		version: "0.3.0",
 		highlights: [
 			"🔄 Multi-device sync: edits made on another device (Obsidian Sync, iCloud and similar) now show up in every open Nestegg page automatically, without reloading the plugin",

@@ -23,6 +23,8 @@ export default defineConfig({
 				"modal/balanceCorrectionState.ts",
 				"modal/bucketState.ts",
 				"modal/entryDraft.ts",
+				"modal/importDraft.ts",
+				"import/*.ts",
 				"modal/tagSheetState.ts",
 				"modal/keypadState.ts",
 				"view/txRowText.ts",
