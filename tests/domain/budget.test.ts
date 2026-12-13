@@ -174,6 +174,8 @@ describe("buildBudgetSheet", () => {
 			expensePlannedCents: 50000,
 			expenseActualCents: 47000,
 			expenseLeftCents: 3000,
+			incomeProjectedCents: 300000,
+			expenseProjectedCents: 55000,
 			unbudgetedCents: 0,
 			surplusCents: 203000,
 		});
@@ -181,8 +183,57 @@ describe("buildBudgetSheet", () => {
 
 	it("is all zeros with no lines and no entries", () => {
 		expect(buildBudgetSheet(categories, [], [], index).summary).toEqual({
-			incomePlannedCents: 0, incomeActualCents: 0, expensePlannedCents: 0, expenseActualCents: 0, expenseLeftCents: 0, unbudgetedCents: 0, surplusCents: 0,
+			incomePlannedCents: 0, incomeActualCents: 0, expensePlannedCents: 0, expenseActualCents: 0, expenseLeftCents: 0, incomeProjectedCents: 0, expenseProjectedCents: 0, unbudgetedCents: 0, surplusCents: 0,
 		});
+	});
+});
+
+describe("projected month end", () => {
+	const cats = [category("Home", "expense", ["Rent", "Vet", "Utilities", ["Salary", "income"], ["Side gig", "income"]])];
+	const lines = [
+		{ subcategory: "Rent", plannedCents: 100000 },
+		{ subcategory: "Utilities", plannedCents: 20000 },
+		{ subcategory: "Salary", plannedCents: 300000 },
+		{ subcategory: "Side gig", plannedCents: 50000 },
+	];
+	const summaryOf = (entries: LedgerEntry[], planned = lines) => buildBudgetSheet(cats, planned, entries, buildCategoryIndex(cats)).summary;
+
+	it("counts the full plan for a row that is still under it", () => {
+		const s = summaryOf([entry({ subcategory: "Rent", amountCents: -40000 }), entry({ subcategory: "Salary", amountCents: 100000 })]);
+		expect(s.expenseProjectedCents).toBe(120000);
+		expect(s.incomeProjectedCents).toBe(350000);
+	});
+
+	it("counts what actually moved for a row that is over its plan", () => {
+		const s = summaryOf([entry({ subcategory: "Utilities", amountCents: -25000 }), entry({ subcategory: "Side gig", amountCents: 70000 })]);
+		expect(s.expenseProjectedCents).toBe(125000);
+		expect(s.incomeProjectedCents).toBe(370000);
+	});
+
+	it("takes the larger per row, so an overspent row is not offset by an underspent one", () => {
+		const s = summaryOf([entry({ subcategory: "Rent", amountCents: -130000 }), entry({ subcategory: "Utilities", amountCents: -5000 })]);
+		expect(s.expenseActualCents).toBe(135000);
+		expect(s.expenseProjectedCents).toBe(150000);
+	});
+
+	it("counts spending on an unplanned row as its actual", () => {
+		const s = summaryOf([entry({ subcategory: "Vet", amountCents: -30000 })]);
+		expect(s.expenseProjectedCents).toBe(150000);
+	});
+
+	it("falls back to the plan when refunds net a row below zero", () => {
+		const s = summaryOf([entry({ subcategory: "Rent", amountCents: 5000 })]);
+		expect(s.expenseProjectedCents).toBe(120000);
+	});
+
+	it("is just the plan with no transactions, and zero with no plan", () => {
+		expect(summaryOf([])).toMatchObject({ expenseProjectedCents: 120000, incomeProjectedCents: 350000 });
+		expect(summaryOf([], [])).toMatchObject({ expenseProjectedCents: 0, incomeProjectedCents: 0 });
+	});
+
+	it("counts linked debt payments as spending", () => {
+		const sheet = buildBudgetSheet(withPayment, [{ subcategory: "Mortgage payment", plannedCents: 150000 }], [entry({ subcategory: "Mortgage payment", amountCents: -160000 })], transferIndex, debts);
+		expect(sheet.summary.expenseProjectedCents).toBe(160000);
 	});
 });
 

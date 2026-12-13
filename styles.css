@@ -3061,12 +3061,43 @@ select.ne-add-wallet-input {
 }
 
 .ne-metric--small .ne-metric-label {
-  margin-bottom: 4px;
+  margin-bottom: 6px;
+  font-size: var(--font-ui-medium);
 }
 
 .ne-metric--small .ne-metric-value {
   font-size: 20px;
 }
+
+.ne-budget .ne-metric--small {
+  min-height: 118px;
+}
+
+.ne-metric-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: var(--font-ui-small);
+}
+
+.ne-metric-row + .ne-metric-row {
+  margin-top: 4px;
+}
+
+.ne-metric-row-label {
+  color: var(--text-muted);
+}
+
+.ne-metric-row-value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-normal);
+}
+
+.ne-metric-row-value.is-good { color: var(--ne-income); }
+.ne-metric-row-value.is-at   { color: var(--color-yellow); }
+.ne-metric-row-value.is-bad  { color: var(--ne-credit); }
 
 .ne-metric-hint {
   margin-top: 4px;

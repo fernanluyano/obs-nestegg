@@ -35,6 +35,8 @@ export interface BudgetSummary {
 	expensePlannedCents: number;
 	expenseActualCents: number;
 	expenseLeftCents: number;
+	incomeProjectedCents: number; // each row counted at the larger of its plan and what actually moved
+	expenseProjectedCents: number;
 	unbudgetedCents: number; // the part of expenseActualCents spent on lines with no planned amount
 	surplusCents: number; // income received minus money spent
 }
@@ -106,6 +108,10 @@ function buildSection(category: string, type: BudgetType, subcategories: string[
 
 const sumOf = (sections: BudgetSection[], key: "plannedCents" | "actualCents") => sections.reduce((sum, s) => sum + s[key], 0);
 
+// Per row, not on the totals, so an overspent row is never hidden by an underspent one.
+const projectedOf = (sections: BudgetSection[]) =>
+	sections.flatMap((s) => s.rows).reduce((sum, r) => sum + Math.max(r.plannedCents, r.actualCents), 0);
+
 // Every expense and income subcategory gets a row, and so does each linked debt payment subcategory,
 // planned at zero when the budget has no line for it. Lines for subcategories that no longer
 // exist, or that are no longer budgeted, are ignored.
@@ -139,7 +145,10 @@ export function buildBudgetSheet(categories: Category[], lines: BudgetLine[], en
 			incomeActualCents,
 			expensePlannedCents,
 			expenseActualCents,
-			expenseLeftCents: expensePlannedCents - expenseActualCents,			unbudgetedCents,
+			expenseLeftCents: expensePlannedCents - expenseActualCents,
+			incomeProjectedCents: projectedOf(income),
+			expenseProjectedCents: projectedOf(spending),
+			unbudgetedCents,
 			surplusCents: incomeActualCents - expenseActualCents,
 		},
 	};

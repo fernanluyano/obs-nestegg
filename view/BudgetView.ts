@@ -75,8 +75,8 @@ export class BudgetView extends ItemView {
     const { income, expense, payments, summary } = budgetSheetOf(this.ledger.snapshot, this.yearMonth)
 
     const metrics = parent.createDiv('ne-metrics')
-    for (const c of budgetCards(summary)) {
-      buildMetricTile(metrics, c.label, c.valueCents, c.variant, { compact: true, signed: c.signed, hero: c.hero, hint: c.hint })
+    for (const c of budgetCards(summary, this.yearMonth === thisMonth())) {
+      buildMetricTile(metrics, c.label, c.valueCents, c.variant, { compact: true, signed: c.signed, hero: c.hero, hint: c.hint, rows: c.rows })
     }
 
     for (const group of sectionsByCategory([...income, ...expense, ...payments])) this.renderCategory(parent, group)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BudgetSummary } from "../../domain/budget";
-import { budgetCards, metricText } from "../../view/budgetCards";
+import { budgetCards, metricText, rowTone } from "../../view/budgetCards";
 
 // August 2026: Yoni's vet bills are the whole unbudgeted amount
 const august: BudgetSummary = {
@@ -9,6 +9,8 @@ const august: BudgetSummary = {
 	expensePlannedCents: 1131846,
 	expenseActualCents: 1538391,
 	expenseLeftCents: 1131846 - 1538391,
+	incomeProjectedCents: 1100000,
+	expenseProjectedCents: 1600000,
 	unbudgetedCents: 495729,
 	surplusCents: 1005434 - 1538391,
 };
@@ -27,13 +29,52 @@ describe("metricText", () => {
 	});
 });
 
+describe("rowTone", () => {
+	it("is good below the plan for spending and above it for income, on target when equal", () => {
+		expect(rowTone(900, 1000, false)).toBe("good");
+		expect(rowTone(1100, 1000, false)).toBe("bad");
+		expect(rowTone(1100, 1000, true)).toBe("good");
+		expect(rowTone(900, 1000, true)).toBe("bad");
+		expect(rowTone(1000, 1000, false)).toBe("at");
+		expect(rowTone(1000, 1000, true)).toBe("at");
+	});
+});
+
+describe("budgetCards projection", () => {
+	const rowsOf = (cards: ReturnType<typeof budgetCards>) => cards.map((c) => c.rows.map((r) => [r.label, r.cents, r.tone]));
+
+	it("makes income, spending and surplus a current / planned / projected table", () => {
+		const cards = budgetCards(august, true);
+		expect(rowsOf(cards)).toEqual([
+			[["Current", 1005434, "at"], ["Planned", 1005434, "plain"], ["Projected", 1100000, "good"]],
+			[["Current", 1538391, "bad"], ["Planned", 1131846, "plain"], ["Projected", 1600000, "bad"]],
+			[],
+			[["Current", -532957, "bad"], ["Planned", 1005434 - 1131846, "plain"], ["Projected", -500000, "bad"]],
+		]);
+		expect(cards.map((c) => c.valueCents)).toEqual(budgetCards(august).map((c) => c.valueCents));
+	});
+
+	it("keeps the planned figure plain on every card", () => {
+		for (const card of budgetCards(august, true)) expect(card.rows.filter((r) => r.label === "Planned").every((r) => r.tone === "plain")).toBe(true);
+	});
+
+	it("colours the surplus rows against the planned surplus", () => {
+		const surplus = budgetCards({ ...august, surplusCents: 100, incomeProjectedCents: 2000000 }, true)[3];
+		expect(surplus.rows.map((r) => r.tone)).toEqual(["good", "plain", "good"]);
+	});
+
+	it("leaves the projected row out unless asked for it", () => {
+		expect(rowsOf(budgetCards(august)).map((rows) => rows.map(([label]) => label))).toEqual([["Current", "Planned"], ["Current", "Planned"], [], ["Current", "Planned"]]);
+	});
+});
+
 describe("budgetCards", () => {
 	it("shows four cards, each saying what its number is", () => {
 		expect(shown(august)).toEqual([
-			["Income", "10,054.34", "received of 10,054.34 planned"],
-			["Spending", "15,383.91", "spent of 11,318.46 planned (no income)"],
+			["Income", "10,054.34", ""],
+			["Spending", "15,383.91", ""],
 			["Unbudgeted", "4,957.29", "part of the spending, on items with no planned amount"],
-			["Surplus", "-5,329.57", "income received minus all spending"],
+			["Surplus", "-5,329.57", ""],
 		]);
 	});
 
