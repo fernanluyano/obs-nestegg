@@ -7,6 +7,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
 	{
+		version: "0.5.1",
+		highlights: [
+			"📊 Budget: the Income, Spending and Surplus cards are now small tables with Current, Planned and, for the current month, Projected month-end figures. Each item counts at its plan or what actually moved, whichever is larger",
+			"🎨 Current and projected figures are coloured against the plan, like the budget bars: green, yellow on target, or red",
+		],
+	},
+	{
 		version: "0.5.0",
 		highlights: [
 			"📊 Budget: the Income, Spending and Surplus cards are now small tables with Current, Planned and, for the current month, Projected month-end figures. Each item counts at its plan or what actually moved, whichever is larger",
